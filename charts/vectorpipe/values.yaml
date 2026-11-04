@@ -27,7 +27,7 @@ config:
   queueMaxReceiveCount: 3
 
 api:
-  replicas: 3
+  replicas: 2
   serviceAccountName: api   # must match the Pod Identity association in terraform/workloads
   port: 8000
   probePath: /health        # the app's only health route; it does not check the database or queue
