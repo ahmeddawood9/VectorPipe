@@ -53,5 +53,7 @@ jobs:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -t "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" .
+          # No provenance attestation: Docker 29 would push an index plus an untagged attestation
+          # manifest, and the ECR lifecycle rule (newest 10 of any kind) would keep far fewer builds.
+          docker build --provenance=false -t "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" .
           docker push "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
