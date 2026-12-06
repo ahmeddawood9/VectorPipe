@@ -81,6 +81,14 @@ data "aws_iam_policy_document" "ci_push" {
     ]
     resources = [aws_ecr_repository.app.arn]
   }
+
+  # Docker 29 (ubuntu-latest = 26.04) pushes an image index with an attestation manifest and then
+  # reads a manifest back by digest (HEAD), which needs BatchGetImage. Read-only, this repository only.
+  statement {
+    sid       = "EcrManifestRead"
+    actions   = ["ecr:BatchGetImage"]
+    resources = [aws_ecr_repository.app.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "ci_push" {
