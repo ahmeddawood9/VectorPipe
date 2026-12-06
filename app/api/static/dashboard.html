@@ -12,8 +12,8 @@
   --card: rgba(255,255,255,.035);
   --card-solid: #0f1526;
   --card-hi: rgba(255,255,255,.06);
-  --line: rgba(255,255,255,.08);
-  --line-2: rgba(255,255,255,.14);
+  --line: rgba(255,255,255,.05);
+  --line-2: rgba(255,255,255,.09);
   --text: #e8ebf5;
   --muted: #8b94ab;
   --dim: #5d667d;
@@ -130,7 +130,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .tip .r { display: flex; justify-content: space-between; gap: 14px; }
 
 /* ---------- upload ---------- */
-.drop { border: 1.5px dashed var(--line-2); border-radius: 14px; padding: 22px 16px; text-align: center; transition: .18s; background: rgba(255,255,255,.015); }
+.drop { border: 1px dashed var(--line-2); border-radius: 14px; padding: 22px 16px; text-align: center; transition: .18s; background: rgba(255,255,255,.015); }
 .drop.over { border-color: var(--cyan); background: rgba(34,211,238,.07); box-shadow: 0 0 0 4px rgba(34,211,238,.10); }
 .drop .big { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 13px; display: grid; place-items: center; color: var(--cyan);
   background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(34,211,238,.18)); }
@@ -160,7 +160,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .tbl-wrap { overflow-x: auto; margin-top: 10px; }
 table { width: 100%; border-collapse: collapse; min-width: 640px; }
 th { text-align: left; font-weight: 500; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); padding: 9px 18px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-td { padding: 11px 18px; border-bottom: 1px solid rgba(255,255,255,.05); vertical-align: middle; white-space: nowrap; }
+td { padding: 11px 18px; border-bottom: 1px solid rgba(255,255,255,.035); vertical-align: middle; white-space: nowrap; }
 tbody tr { cursor: pointer; transition: background .12s; }
 tbody tr:hover { background: rgba(255,255,255,.04); }
 tbody tr:last-child td { border-bottom: 0; }
@@ -207,7 +207,7 @@ tbody tr.flash { animation: flash 1.4s ease-out; }
 .step:last-child { padding-bottom: 0; }
 .step::before { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 2px; background: var(--line-2); }
 .step:last-child::before { display: none; }
-.step .sd { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--card-solid); border: 2px solid var(--line-2); color: var(--dim); }
+.step .sd { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--card-solid); border: 1px solid var(--line-2); color: var(--dim); }
 .step.done .sd { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
 .step.now .sd { border-color: var(--c); animation: pulse 1s infinite; }
 .step .sd svg { width: 11px; height: 11px; }
