@@ -24,6 +24,7 @@ look at the commits it mentions to see the actual change.
 | 13 | [Packaging the app for Kubernetes](steps/13-helm-chart.md) |
 | 14 | [The first install on the cluster](steps/14-first-install.md) |
 | 15 | [Getting ready for an ALB and Argo CD](steps/15-session-b.md) |
+| 16 | [Running the ALB and Argo CD for real](steps/16-session-b-run.md) |
 
 ## Where it stands
 
@@ -42,8 +43,9 @@ network, the database and the Kubernetes cluster are session layers: I build the
 destroy them when I'm done, because the NAT gateway, RDS and EKS bill by the hour. They go up in the
 order network, data, eks, workloads, and come down in reverse.
 
-The app has now run on the cluster end to end ([step 14](steps/14-first-install.md)). What's next: a database
-user of its own instead of the master user, and an Ingress so I don't need `kubectl port-forward`.
+The app has now run on the cluster end to end ([step 14](steps/14-first-install.md)) and behind an ALB with Argo CD
+deploying it ([step 16](steps/16-session-b-run.md)). What's next: a database user of its own instead of the master
+user, HTTPS with a domain, and committing the image tag so git says what is running.
 
 ## Runbooks
 
@@ -51,5 +53,7 @@ Step-by-step procedures for running the environment, as opposed to the story of 
 
 - [Session B: ALB ingress and Argo CD](runbooks/session-b.md), the build order, the checks and the teardown
   order (the ALB has to be deleted before anything else).
+
+What each tool does, why it is here and what I'd change for production: [interview-notes.md](interview-notes.md).
 
 How I keep this log is in [DOCS_INSTRUCTIONS.md](DOCS_INSTRUCTIONS.md).
