@@ -246,6 +246,39 @@ worker killed mid-job whose job was redelivered to the other worker and complete
 The app has also run on EKS with Pod Identity roles and External Secrets, through the whole upload to `COMPLETED` path
 ([docs/steps/14-first-install.md](docs/steps/14-first-install.md)).
 
+## Architecture on AWS (EKS)
+
+```mermaid
+flowchart LR
+    You([Client<br/>one allowed IP]) -->|HTTP :80| ALB[Application Load Balancer<br/>public, SG locked to one /32]
+    subgraph VPC[VPC, two AZs]
+      ALB --> API[API pods x2]
+      subgraph EKS[EKS cluster]
+        LBC[AWS Load Balancer Controller] -.creates from Ingress.-> ALB
+        ARGO[Argo CD] -.syncs chart from git.-> API
+        ARGO -.syncs.-> WRK[Worker pod]
+        ESO[External Secrets] -.copies DB secret.-> API
+      end
+      API --> RDS[(RDS Postgres<br/>private)]
+      WRK --> RDS
+    end
+    API -->|SendMessage| SQS[[SQS jobs queue]]
+    SQS -->|redrive after 3| DLQ[[Dead-letter queue]]
+    SQS -->|ReceiveMessage| WRK
+    API --> S3[(S3 documents)]
+    WRK --> S3
+    GH[GitHub repo] -->|pull| ARGO
+    GH -->|CI: build and push| ECR[ECR image]
+    ECR -.image.-> API
+```
+
+How a request travels: the client calls the ALB, which sends it straight to an API pod's IP. The API writes the
+document to S3 and a row to Postgres, queues a job, and answers `202`. A worker takes the job from SQS, reads and
+writes S3, updates the row, and only then deletes the message. The pods have no AWS keys: each gets its own role through
+Pod Identity. The load balancer is created by the AWS Load Balancer Controller from the chart's Ingress, and Argo CD keeps
+the cluster matching `main` in git. The image tag is the one thing git does not hold: it is passed in when the Argo CD
+Application is generated.
+
 ## Layout
 
 ```
