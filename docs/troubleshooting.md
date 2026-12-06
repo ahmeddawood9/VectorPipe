@@ -23,3 +23,6 @@ Docker version; pinning `runs-on: ubuntu-24.04` would only postpone the problem.
 When it was fixed, `main` didn't yet have `terraform/alerts.tf` (it arrived later through the commit queue), so an
 untargeted foundation plan from `main` also wanted to destroy the SNS topic, subscription and DLQ alarm. The change was
 applied with `terraform plan -target=aws_iam_role_policy.ci_push` (1 to change, 0 to add or destroy).
+
+**Follow-up.** The build now runs `docker build --provenance=false`, so each push is one plain image manifest in ECR,
+not an index plus two untagged children, and the "newest 10" lifecycle rule again means 10 builds.
