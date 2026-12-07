@@ -41,8 +41,9 @@ worker:
   metricsPort: 9101
   # Longer than one job plus shutdown, so SIGTERM lets the current job finish.
   terminationGracePeriodSeconds: 120
+  # Real requests, so the scheduler (and Karpenter) see the demand: about three workers fit on a 2-vCPU node.
   resources:
-    requests: { cpu: 200m, memory: 512Mi }
+    requests: { cpu: 500m, memory: 256Mi }
     limits: { memory: 1Gi }
 
 migration:
