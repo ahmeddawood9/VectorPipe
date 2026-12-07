@@ -6,7 +6,10 @@ metadata:
     {{- include "vectorpipe.labels" . | nindent 4 }}
     app.kubernetes.io/component: worker
 spec:
+  {{- if not .Values.keda.enabled }}
   replicas: {{ .Values.worker.replicas }}
+  {{- end }}
+  # With KEDA on, replicas is left out so Argo CD and the HPA that KEDA creates don't fight over it.
   selector:
     matchLabels:
       {{- include "vectorpipe.labels" . | nindent 6 }}

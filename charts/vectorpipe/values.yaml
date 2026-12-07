@@ -36,7 +36,7 @@ api:
     limits: { memory: 512Mi }
 
 worker:
-  replicas: 1               # KEDA takes this over later
+  replicas: 1               # ignored when keda.enabled: KEDA owns the replica count then
   serviceAccountName: worker
   metricsPort: 9101
   # Longer than one job plus shutdown, so SIGTERM lets the current job finish.
@@ -53,3 +53,13 @@ migration:
 ingress:
   enabled: false        # turned on via the generated values/Application
   allowedCidr: ""       # required when enabled, e.g. 203.0.113.7/32
+
+# KEDA scales the worker on the jobs queue depth. Off by default; the Argo CD Application turns it on.
+# Needs the KEDA operator installed with its Pod Identity role (terraform/workloads/keda.tf).
+keda:
+  enabled: false
+  minReplicaCount: 0      # no workers when the queue is empty
+  maxReplicaCount: 10
+  queueLength: 5          # target messages per worker (visible + in flight)
+  pollingInterval: 15     # seconds between queue checks
+  cooldownPeriod: 60      # seconds with an empty queue before scaling to zero
