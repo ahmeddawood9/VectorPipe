@@ -29,3 +29,13 @@ variable "ecr_images_to_keep" {
   type    = number
   default = 10
 }
+
+variable "alert_email" {
+  type        = string
+  description = "Where the DLQ alarm is emailed. Set it in terraform.tfvars (git-ignored); AWS sends a confirmation email first."
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alert_email))
+    error_message = "Use a single email address."
+  }
+}
