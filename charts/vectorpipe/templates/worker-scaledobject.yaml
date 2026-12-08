@@ -1,0 +1,38 @@
+{{- if .Values.keda.enabled }}
+# KEDA reads the jobs queue with the KEDA operator's own Pod Identity role (identityOwner: keda), so the
+# worker's role needs no extra permission and the operator's role can only read queue attributes.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: {{ .Release.Name }}-worker-sqs
+  labels:
+    {{- include "vectorpipe.labels" . | nindent 4 }}
+spec:
+  podIdentity:
+    provider: aws
+    identityOwner: keda
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .Release.Name }}-worker
+  labels:
+    {{- include "vectorpipe.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  scaleTargetRef:
+    name: {{ .Release.Name }}-worker
+  minReplicaCount: {{ .Values.keda.minReplicaCount }}
+  maxReplicaCount: {{ .Values.keda.maxReplicaCount }}
+  pollingInterval: {{ .Values.keda.pollingInterval }}
+  cooldownPeriod: {{ .Values.keda.cooldownPeriod }}
+  triggers:
+    - type: aws-sqs-queue
+      authenticationRef:
+        name: {{ .Release.Name }}-worker-sqs
+      metadata:
+        queueURL: {{ required "aws.sqsQueueUrl is required" .Values.aws.sqsQueueUrl | quote }}
+        awsRegion: {{ required "aws.region is required" .Values.aws.region | quote }}
+        queueLength: {{ .Values.keda.queueLength | quote }}
+        # Counts visible + in-flight messages (the scaler's default), so busy workers are not scaled away.
+{{- end }}
