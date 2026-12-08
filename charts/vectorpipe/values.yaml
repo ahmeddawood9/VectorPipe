@@ -63,3 +63,10 @@ keda:
   queueLength: 5          # target messages per worker (visible + in flight)
   pollingInterval: 15     # seconds between queue checks
   cooldownPeriod: 60      # seconds with an empty queue before scaling to zero
+
+# PodMonitors for the Prometheus Operator (kube-prometheus-stack). Off by default.
+# The default Prometheus from that chart only picks up monitors labelled with its Helm release name.
+metrics:
+  enabled: false
+  prometheusRelease: kube-prometheus-stack
+  interval: 30s

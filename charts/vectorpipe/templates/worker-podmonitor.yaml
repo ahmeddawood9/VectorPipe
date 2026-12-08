@@ -1,0 +1,22 @@
+{{- if .Values.metrics.enabled }}
+# The worker serves Prometheus metrics on its metrics port (vectorpipe_worker_jobs_total,
+# vectorpipe_worker_job_failures_total, vectorpipe_worker_job_duration_seconds). It has no Service, so a
+# PodMonitor scrapes the pods directly.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ .Release.Name }}-worker
+  labels:
+    {{- include "vectorpipe.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+    release: {{ .Values.metrics.prometheusRelease }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "vectorpipe.labels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.metrics.interval }}
+{{- end }}
