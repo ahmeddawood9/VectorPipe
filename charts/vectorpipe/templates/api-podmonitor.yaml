@@ -1,0 +1,22 @@
+{{- if .Values.metrics.enabled }}
+# The API serves GET /metrics on its http port: request counters and latency, plus state read at scrape
+# time (vectorpipe_queue_messages by state, vectorpipe_documents by status, vectorpipe_database_up).
+# Each scrape queries Postgres and calls SQS GetQueueAttributes, so the interval is kept modest.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    {{- include "vectorpipe.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+    release: {{ .Values.metrics.prometheusRelease }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "vectorpipe.labels" . | nindent 6 }}
+      app.kubernetes.io/component: api
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: {{ .Values.metrics.interval }}
+{{- end }}
