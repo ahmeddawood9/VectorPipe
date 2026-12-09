@@ -47,7 +47,8 @@ resource "aws_subnet" "private" {
 
   tags = {
     Name                              = "${var.project}-private-${local.azs[count.index]}"
-    "kubernetes.io/role/internal-elb" = "1" # internal load balancers
+    "kubernetes.io/role/internal-elb" = "1"         # internal load balancers
+    "karpenter.sh/discovery"          = var.project # Karpenter launches its nodes into these subnets
   }
 }
 
