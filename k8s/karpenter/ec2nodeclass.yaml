@@ -1,0 +1,21 @@
+# How Karpenter builds a node: which AMI, role, subnets and security groups. Apply after the Karpenter chart.
+# The node role is created by terraform/eks/karpenter.tf; Karpenter creates the instance profile itself.
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  role: vectorpipe-karpenter-node
+  # Pinned EKS-optimized Amazon Linux 2023 release (never @latest), the one recommended for Kubernetes 1.36
+  # when this was written. Look up a newer one with:
+  #   aws ssm get-parameter --name /aws/service/eks/optimized-ami/<k8s version>/amazon-linux-2023/x86_64/standard/recommended/release_version
+  amiSelectorTerms:
+    - alias: al2023@v20261119
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: vectorpipe     # the private subnets (terraform/network)
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: vectorpipe     # the cluster security group (terraform/eks/karpenter.tf)
+  tags:
+    Project: vectorpipe                          # so the leak checks can find anything Karpenter left behind
