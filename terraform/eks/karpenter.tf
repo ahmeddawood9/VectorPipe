@@ -73,3 +73,12 @@ resource "aws_eks_pod_identity_association" "karpenter" {
   service_account = "karpenter" # the name the Karpenter Helm chart creates
   role_arn        = aws_iam_role.karpenter_controller.arn
 }
+
+# Karpenter picks the security group for its nodes by this tag. Tagging the EKS-created cluster security group
+# gives Karpenter nodes the same group as the managed nodes, so they can reach the API server, the other pods
+# and (through the workloads layer's rule, which references this group) the database.
+resource "aws_ec2_tag" "cluster_sg_karpenter_discovery" {
+  resource_id = aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
+  key         = "karpenter.sh/discovery"
+  value       = var.project
+}
