@@ -20,3 +20,56 @@ resource "aws_eks_access_entry" "karpenter_node" {
   principal_arn = aws_iam_role.karpenter_node.arn
   type          = "EC2_LINUX"
 }
+
+# Controller role: what the Karpenter controller pods may do. The policies are the ones in Karpenter's own
+# CloudFormation template at the SAME version as the chart (v1.15.3), converted to templates in
+# karpenter-policies/. The interruption-queue policy is left out on purpose: there is no queue (on-demand only).
+data "aws_partition" "current" {}
+data "aws_caller_identity" "current" {}
+
+locals {
+  karpenter_policy_vars = {
+    partition     = data.aws_partition.current.partition
+    region        = var.region
+    account_id    = data.aws_caller_identity.current.account_id
+    cluster_name  = aws_eks_cluster.main.name
+    node_role_arn = aws_iam_role.karpenter_node.arn
+  }
+  karpenter_policies = toset(["node-lifecycle", "iam-integration", "eks-integration", "zonal-shift", "resource-discovery"])
+}
+
+data "aws_iam_policy_document" "karpenter_trust" {
+  statement {
+    actions = ["sts:AssumeRole", "sts:TagSession"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["pods.eks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "karpenter_controller" {
+  name               = "${var.project}-karpenter-controller"
+  assume_role_policy = data.aws_iam_policy_document.karpenter_trust.json
+}
+
+resource "aws_iam_policy" "karpenter_controller" {
+  for_each = local.karpenter_policies
+  name     = "${var.project}-karpenter-${each.key}"
+  policy   = templatefile("${path.module}/karpenter-policies/${each.key}.json.tftpl", local.karpenter_policy_vars)
+}
+
+resource "aws_iam_role_policy_attachment" "karpenter_controller" {
+  for_each   = local.karpenter_policies
+  role       = aws_iam_role.karpenter_controller.name
+  policy_arn = aws_iam_policy.karpenter_controller[each.key].arn
+}
+
+# Must exist BEFORE the Karpenter pods start (credentials are injected at pod creation).
+resource "aws_eks_pod_identity_association" "karpenter" {
+  cluster_name    = aws_eks_cluster.main.name
+  namespace       = "kube-system"
+  service_account = "karpenter" # the name the Karpenter Helm chart creates
+  role_arn        = aws_iam_role.karpenter_controller.arn
+}
