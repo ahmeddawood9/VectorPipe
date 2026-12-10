@@ -1,0 +1,53 @@
+# Values for kube-prometheus-stack, pinned, small footprint for a short-lived cluster:
+#   helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack --version 94.5.0 \
+#     -n monitoring --create-namespace -f k8s/monitoring/values.yaml
+# The release name matters: the app's PodMonitors and KEDA's ServiceMonitor carry release: kube-prometheus-stack,
+# which is what this Prometheus selects. Nothing here is exposed; Grafana is reached with kubectl port-forward only.
+
+alertmanager:
+  enabled: false            # alerting goes through the CloudWatch DLQ alarm and SNS instead
+
+prometheus:
+  prometheusSpec:
+    retention: 6h           # the cluster lives for one session
+    scrapeInterval: 30s
+    # No storageSpec: Prometheus uses an emptyDir, so no EBS volume to pay for or leak. Data dies with the pod.
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 1Gi }
+
+grafana:
+  ingress:
+    enabled: false
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 256Mi }
+  # The dashboard sidecar loads ConfigMaps labelled grafana_dashboard=1 (k8s/monitoring/kustomization.yaml).
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 256Mi }
+
+nodeExporter:
+  enabled: true
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 64Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 128Mi }
+
+# EKS runs the control plane, so these can't be scraped and would only show as down targets.
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
