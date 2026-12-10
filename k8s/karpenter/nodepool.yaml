@@ -1,0 +1,31 @@
+# What Karpenter may launch, and when it removes nodes again.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+      requirements:
+        # Free-plan account: only these two types can be launched. Both are 2 vCPU, x86 (CI builds amd64).
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: ["m7i-flex.large", "c7i-flex.large"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand"]                  # no spot, so no interruption queue is needed
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64"]
+      expireAfter: 24h                           # no node lives longer than a day
+  limits:
+    # The account's on-demand vCPU quota is 16 and the two managed nodes use 4. 8 vCPU (4 nodes) leaves room
+    # for Karpenter to launch a replacement while it consolidates.
+    cpu: "8"
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
