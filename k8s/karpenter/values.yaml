@@ -1,0 +1,11 @@
+# Values for the Karpenter chart, pinned:
+#   helm install karpenter oci://public.ecr.aws/karpenter/karpenter --version 1.15.3 -n kube-system -f k8s/karpenter/values.yaml
+# The service account keeps the chart's name (karpenter): the Pod Identity association in terraform/eks expects it.
+settings:
+  clusterName: vectorpipe
+  interruptionQueue: ""        # none: on-demand only, so no spot interruption or rebalance handling
+controller:
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { memory: 512Mi }
+# The chart keeps the controller off nodes that Karpenter itself launched, so it runs on the managed node group.
