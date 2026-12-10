@@ -1,0 +1,21 @@
+# Values for the KEDA chart, pinned:
+#   helm install keda kedacore/keda --version 2.21.1 -n keda --create-namespace -f k8s/keda/values.yaml
+# The operator's service account keeps the chart's name (keda-operator): the Pod Identity association in
+# terraform/workloads/keda.tf expects it. No IRSA settings: the credentials come from EKS Pod Identity.
+prometheus:
+  operator:
+    enabled: true                # exposes keda_scaler_metrics_value (the queue depth KEDA sees) and friends
+    serviceMonitor:
+      enabled: true
+      additionalLabels:
+        release: kube-prometheus-stack   # the label the Prometheus from kube-prometheus-stack selects
+resources:
+  operator:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+  metricServer:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+  webhooks:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
