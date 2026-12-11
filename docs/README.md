@@ -53,6 +53,8 @@ Step-by-step procedures for running the environment, as opposed to the story of 
 
 - [Session B: ALB ingress and Argo CD](runbooks/session-b.md), the build order, the checks and the teardown
   order (the ALB has to be deleted before anything else).
+- [Sessions C and D: autoscaling and monitoring](runbooks/session-cd.md), KEDA, Karpenter, Prometheus, Grafana and
+  the dead-letter alarm, with the demos and the teardown order.
 
 What each tool does, why it is here and what I'd change for production: [interview-notes.md](interview-notes.md).
 
