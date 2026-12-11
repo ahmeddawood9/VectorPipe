@@ -1,0 +1,14 @@
+# Wraps the dashboard JSON in a ConfigMap that Grafana's sidecar picks up (label grafana_dashboard=1).
+#   kubectl apply -k k8s/monitoring/
+# Only the dashboard is built here; values.yaml in this folder is for the Helm chart, not for kustomize.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+configMapGenerator:
+  - name: vectorpipe-dashboard
+    files:
+      - dashboard-vectorpipe.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
