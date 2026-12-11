@@ -2,14 +2,24 @@
 # Karpenter launches EC2 instances for pods that can't be scheduled, and removes them when they're empty or
 # underused. On-demand only, so there is no interruption queue (see the limits in the docs).
 
-# Node role: what the EC2 instances Karpenter launches may do. Same managed policies as the managed node group.
+# Node role: what the EC2 instances Karpenter launches may do. The same policies as Karpenter's own template,
+# which pulls from ECR with PullOnly (narrower than the managed node group's ReadOnly).
+locals {
+  karpenter_node_policies = toset([
+    "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
+    "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
+    "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly", # pull images, nothing else
+    "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+  ])
+}
+
 resource "aws_iam_role" "karpenter_node" {
   name               = "${var.project}-karpenter-node"
   assume_role_policy = data.aws_iam_policy_document.node_trust.json
 }
 
 resource "aws_iam_role_policy_attachment" "karpenter_node" {
-  for_each   = local.node_policies
+  for_each   = local.karpenter_node_policies
   role       = aws_iam_role.karpenter_node.name
   policy_arn = each.value
 }
