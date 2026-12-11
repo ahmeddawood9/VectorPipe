@@ -21,9 +21,10 @@ grafana:
     enabled: false
   persistence:
     enabled: false
+  # Grafana 13 was OOMKilled at a 256Mi limit while loading its built-in APIs on startup (seen in session C).
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { memory: 256Mi }
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 512Mi }
   # The dashboard sidecar loads ConfigMaps labelled grafana_dashboard=1 (k8s/monitoring/kustomization.yaml).
 
 prometheusOperator:
