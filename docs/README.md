@@ -25,6 +25,7 @@ look at the commits it mentions to see the actual change.
 | 14 | [The first install on the cluster](steps/14-first-install.md) |
 | 15 | [Getting ready for an ALB and Argo CD](steps/15-session-b.md) |
 | 16 | [Running the ALB and Argo CD for real](steps/16-session-b-run.md) |
+| 17 | [Autoscaling and monitoring, built and proven](steps/17-session-cd-run.md) |
 
 ## Where it stands
 
@@ -43,9 +44,10 @@ network, the database and the Kubernetes cluster are session layers: I build the
 destroy them when I'm done, because the NAT gateway, RDS and EKS bill by the hour. They go up in the
 order network, data, eks, workloads, and come down in reverse.
 
-The app has now run on the cluster end to end ([step 14](steps/14-first-install.md)) and behind an ALB with Argo CD
-deploying it ([step 16](steps/16-session-b-run.md)). What's next: a database user of its own instead of the master
-user, HTTPS with a domain, and committing the image tag so git says what is running.
+The app has run on the cluster end to end ([step 14](steps/14-first-install.md)), behind an ALB with Argo CD
+deploying it ([step 16](steps/16-session-b-run.md)), and with KEDA, Karpenter, Prometheus, Grafana and a dead-letter alarm
+([step 17](steps/17-session-cd-run.md)). What's next is in the README's future work: a database user of its own, HTTPS
+with a domain, the image tag in git, right-sized worker requests and central logging.
 
 ## Runbooks
 
