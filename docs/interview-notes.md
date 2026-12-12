@@ -161,3 +161,34 @@ too: Karpenter's instances aren't in Terraform, so the NodePool must be deleted 
 **In production.** An interruption queue for spot and rebalance events (I have none, because I'm on-demand only), right-sized
 requests (Karpenter scales on requests, and my workers requested 25 times the CPU they used), and a pinned AMI that is
 bumped on purpose.
+
+## Prometheus and Grafana
+
+**What it does.** kube-prometheus-stack installs the Prometheus Operator, Prometheus, Grafana, kube-state-metrics and the node
+exporter. PodMonitors and ServiceMonitors tell Prometheus what to scrape; Grafana loads dashboards from labelled ConfigMaps.
+
+**Why it's here.** To see the system move: queue depth, worker replicas, jobs per second, failures, job duration, pod CPU and
+memory, node count. The API's `/metrics` queries Postgres and SQS on every scrape, so it's scraped every 30 s and not faster.
+
+**What breaks without it.** I'd be guessing from `kubectl get` and logs. Two things bit me: KEDA's metric arrives with its
+`namespace` label renamed to `exported_namespace` (it's scraped from the `keda` namespace), so the dashboard filters on the
+ScaledObject name; and Grafana 13 was OOMKilled at a 256Mi limit, which I found from the pod's last state (exit 137,
+`OOMKilled`) before changing anything, and fixed with a 512Mi limit.
+
+**In production.** Persistent storage and longer retention (I keep 6 h in an emptyDir), Alertmanager routing, Grafana behind
+SSO, and central logs (Loki or CloudWatch Logs) next to the metrics.
+
+## CloudWatch alarm and SNS
+
+**What it does.** A CloudWatch alarm watches the dead-letter queue's `ApproximateNumberOfMessagesVisible`; at more than 0 for
+one minute it goes to ALARM and publishes to an SNS topic that emails me, and it emails again when it returns to OK.
+
+**Why it's here.** A message in the DLQ means a job failed every attempt, and nobody looks at a queue unprompted. It lives in
+the foundation layer, so it keeps watching between sessions for cents a month.
+
+**What breaks without it.** Failed jobs pile up silently for 14 days and then expire. In the demo a poison message was
+dead-lettered about 90 s after it was sent, and the alarm fired about 3 minutes later; SQS metrics arrive with a delay, so
+this is minutes, not seconds.
+
+**In production.** A runbook link in the alarm, a redrive procedure for parked messages, an alarm on the age of the oldest
+message in the main queue, and delivery to a pager or chat instead of one mailbox.
