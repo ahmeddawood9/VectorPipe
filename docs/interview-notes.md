@@ -129,3 +129,35 @@ loose, any workflow in any branch could push images.
 
 **In production.** Separate roles for build and deploy, image signing and scanning gates before a tag can be deployed, and the
 deploy step driven by a git commit rather than a tag passed by hand.
+
+## KEDA
+
+**What it does.** KEDA scales a Deployment on an external signal. Here a ScaledObject watches the SQS jobs queue and runs
+one worker per 5 messages (visible plus in flight), from 0 up to 10, by managing an HPA for the worker.
+
+**Why it's here.** The worker's real load is the queue, not its CPU, so a CPU-based HPA would scale on the wrong thing. With
+an empty queue the worker runs zero pods. Under a 300-document load it went 0 to 10 and back to 0 within a minute of the
+queue emptying.
+
+**What breaks without it.** The worker count is fixed: too few and the queue backs up, too many and they idle. KEDA also
+needs `replicas` left out of the Deployment, and Argo CD told to ignore it, or the two fight over the number.
+
+**In production.** Tune `queueLength` from measured job time, keep a minimum of 1 if cold starts matter, and alert when KEDA
+can't read its scaler. KEDA's docs describe the `aws` provider with IRSA; I proved it also works with EKS Pod Identity
+(the ScaledObject was Ready and the scaler read the queue with no IRSA settings).
+
+## Karpenter
+
+**What it does.** Karpenter watches for pods that can't be scheduled and launches EC2 instances that fit them, then removes
+nodes that are empty or underused. A NodePool says what it may launch; an EC2NodeClass says how (AMI, role, subnets,
+security groups, found by tag).
+
+**Why it's here.** KEDA can ask for 10 workers, but two nodes can't hold them. Karpenter created its first node 38 s after the
+load started, it was Ready 36 s later, and the extra nodes were gone about 2.5 minutes after the workers scaled to zero.
+
+**What breaks without it.** Pods stay Pending, or I size the node group for the peak and pay for it all day. Teardown matters
+too: Karpenter's instances aren't in Terraform, so the NodePool must be deleted (and the nodes gone) before the cluster.
+
+**In production.** An interruption queue for spot and rebalance events (I have none, because I'm on-demand only), right-sized
+requests (Karpenter scales on requests, and my workers requested 25 times the CPU they used), and a pinned AMI that is
+bumped on purpose.
