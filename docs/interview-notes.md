@@ -192,3 +192,14 @@ this is minutes, not seconds.
 
 **In production.** A runbook link in the alarm, a redrive procedure for parked messages, an alarm on the age of the oldest
 message in the main queue, and delivery to a pager or chat instead of one mailbox.
+
+## Two fixes I'd make next
+
+**A preStop drain hook on the worker.** When KEDA scales in or Karpenter drains a node, the worker gets SIGTERM, finishes the
+job in hand and exits, within a 120 s grace period. If a job outlived that, its message would come back after the visibility
+timeout and run again, which is safe (processing is idempotent) but wasteful. A preStop hook that tells the worker to stop
+receiving first, and waits for the current job, makes scale-in clean by design instead of by timing.
+
+**An Argo CD webhook.** Argo CD polls git every 3 minutes, so in session B a push took just under 3 minutes to sync. A GitHub
+webhook to Argo CD makes it immediate. I didn't add one because the Argo CD server is never exposed (port-forward only), and a
+webhook needs an endpoint GitHub can reach.
