@@ -31,7 +31,9 @@ operational story: access entries, a restricted public endpoint, and node groups
 (ECS or a VM) and lose GitOps and per-pod IAM roles.
 
 **In production.** Private API endpoint behind a VPN or bastion instead of a public one limited to my IP, a NAT gateway per AZ,
-more than two nodes with autoscaling, and a tested upgrade process (I'm on 1.37, which Argo CD's docs don't list yet).
+more than two nodes with autoscaling, and a tested upgrade process. Sessions A and B ran on 1.37; for C and D I chose 1.36, because KEDA 2.21 isn't tested on 1.37
+(and 1.36 is also inside Argo CD's tested range). Checking every add-on's compatibility table before choosing a version is
+the real lesson.
 
 ## Pod Identity
 
@@ -114,7 +116,7 @@ after the work is done, so a crashed worker's job is redelivered; I've shown tha
 at-least-once, so the same job can run twice; the atomic conditional update that claims a job is what keeps that correct.
 
 **In production.** Alarms on the DLQ depth and the age of the oldest message, a redrive process for parked messages, KMS
-encryption, and scaling workers on queue depth (KEDA) instead of a single fixed replica.
+encryption. Scaling workers on queue depth is now done with KEDA (below), and the DLQ alarm exists.
 
 ## GitHub OIDC for CI
 
