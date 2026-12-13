@@ -57,6 +57,7 @@ docker compose up --build    # open http://localhost:8000
 
 ## Learn more
 
+- [**Architecture and reference**](docs/architecture.md): diagrams, design decisions, config, infrastructure, limits
 - [**Build log**](docs/README.md): every step, with commands, outputs and what broke
 - [**Interview notes**](docs/interview-notes.md): why each tool is here and what I'd change in production
 
